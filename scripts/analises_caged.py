@@ -30,7 +30,7 @@ def preparar_view_analitica():
 
 def executar_pipeline_completo():
     con = duckdb.connect(DB_NAME)
-    print("--- 🚀 Iniciando Geração de Gráficos Profissionais ---")
+    print("--- 🚀 Iniciando Geração de Gráficos ---")
 
     # 1. ESCOLARIDADE (Salário)
     df_edu = con.execute("""
@@ -84,7 +84,7 @@ def executar_pipeline_completo():
     """).df()
     plotar_e_salvar(df_pcd, 'Contratações PCD por Cidade - RS', '05_inclusao_pcd.png', '#3498db', eh_dinheiro=False)
 
-    # 6. PERFIL ETÁRIO (Volume - Sem 1e6)
+    # 6. PERFIL ETÁRIO (Volume)
     df_idade = con.execute("""
         SELECT CASE 
             WHEN CAST(idade AS INT) < 25 THEN 'Jovens (<25)'
@@ -104,7 +104,7 @@ def plotar_e_salvar(df, titulo, nome_arquivo, cor, horizontal=True, eh_dinheiro=
     ax.spines['top'].set_visible(False)
     ax.spines['right'].set_visible(False)
     
-    # Aplica o formatador brasileiro nos eixos (Isso remove o 1e6 automaticamente)
+    # Aplica o formatador brasileiro nos eixos
     formatter = ticker.FuncFormatter(lambda x, p: formatar_br(x, eh_dinheiro))
     if not horizontal:
         ax.yaxis.set_major_formatter(formatter)
